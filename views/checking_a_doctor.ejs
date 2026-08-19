@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Doctor Availability' }) %>
+<style>
+:root {
+            --primary: #2c6fbb;
+            --secondary: #4fb0af;
+            --accent: #f38c71;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .results-section {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .doctor-card {
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .doctor-img {
+            height: 120px;
+            width: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #245fa3;
+        }
+        
+        .time-slot {
+            display: inline-block;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            background-color: #e9f5ff;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .time-slot:hover {
+            background-color: #cce7ff;
+        }
+        
+        .time-slot.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .time-slot.unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+            cursor: not-allowed;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--secondary);
+        }
+        
+        .specialty-badge {
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            max-width: 300px;
+            min-width: 250px;
+        }
+        
+        .btn-dashboard {
+            background: linear-gradient(90deg, #9c27b0, #7b1fa2);
+            color: white;
+        }
+        
+        .btn-check-doctor {
+            background: linear-gradient(90deg, #ff5722, #e64a19);
+            color: white;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: white;
+        }
+        
+        .btn-signout {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-signout:hover {
+            background-color: #bb2d3b;
+        }
+        
+        .availability-badge {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .availability-high {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .availability-medium {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .availability-low {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .doctor-details {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .calendar-day {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calendar-day:hover {
+            background-color: #e9ecef;
+        }
+        
+        .calendar-day.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .calendar-day.unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+            cursor: not-allowed;
+        }
+        
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-tag {
+            background-color: #e9ecef;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .filter-tag .close {
+            cursor: pointer;
+            font-size: 1.2rem;
+            line-height: 1;
+        }
+        
+        .view-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .view-option {
+            padding: 8px 15px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .view-option.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .doctor-list-view {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .doctor-list-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+        }
+        
+        .doctor-list-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+        
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            color: var(--dark);
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: var(--primary);
+        }
+        
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .doctor-list-item {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-btn {
+                min-width: 100%;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'checking_a_doctor', user: user }) %>
+
+<main id="main-content">
+<!-- Navigation -->
+    
+
+    <!-- Main Content -->
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-12">
+                <h1 class="text-center mb-4">Check Doctor Availability</h1>
+                <p class="text-center lead mb-5">Find and book appointments with healthcare providers</p>
+                
+                <!-- Stats Section -->
+                <div class="row mb-5">
+                    <div class="col-md-3 col-6 mb-4">
+                        <div class="stats-card">
+                            <p class="stats-number">48</p>
+                            <p class="stats-label">Healthcare Providers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <div class="stats-card">
+                            <p class="stats-number">12</p>
+                            <p class="stats-label">Specialties</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <div class="stats-card">
+                            <p class="stats-number">94%</p>
+                            <p class="stats-label">Satisfaction Rate</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-4">
+                        <div class="stats-card">
+                            <p class="stats-number">15</p>
+                            <p class="stats-label">Min Avg. Wait Time</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <a href="Book_Appointment.html" class="quick-action-btn">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h6>Book Appointment</h6>
+                        <p class="small mb-0">Schedule with a provider</p>
+                    </a>
+                    <a href="Virtual_Consultation.html" class="quick-action-btn">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h6>Virtual Visit</h6>
+                        <p class="small mb-0">Online consultation</p>
+                    </a>
+                    <a href="Medicine_Delivery.html" class="quick-action-btn">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-truck-medical"></i>
+                        </div>
+                        <h6>Medicine Delivery</h6>
+                        <p class="small mb-0">Get prescriptions delivered</p>
+                    </a>
+                    <a href="Queue_Management.html" class="quick-action-btn">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h6>Check Wait Times</h6>
+                        <p class="small mb-0">Real-time queue updates</p>
+                    </a>
+                </div>
+                
+                <!-- Search Form -->
+                <div class="search-section mt-5">
+                    <h3 class="section-title">Find a Doctor</h3>
+                    <form id="searchForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="specialty" class="form-label">Specialty</label>
+                                <select class="form-select" id="specialty">
+                                    <option value="">Select a specialty</option>
+                                    <option value="cardiology">Cardiology</option>
+                                    <option value="pediatrics">Pediatrics</option>
+                                    <option value="orthopedics">Orthopedics</option>
+                                    <option value="neurology">Neurology</option>
+                                    <option value="dermatology">Dermatology</option>
+                                    <option value="oncology">Oncology</option>
+                                    <option value="ophthalmology">Ophthalmology</option>
+                                    <option value="psychiatry">Psychiatry</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="location" class="form-label">Location</label>
+                                <select class="form-select" id="location">
+                                    <option value="">Select location</option>
+                                    <option value="toronto">Toronto</option>
+                                    <option value="vancouver">Vancouver</option>
+                                    <option value="montreal">Montreal</option>
+                                    <option value="calgary">Calgary</option>
+                                    <option value="ottawa">Ottawa</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="date" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="date" min="">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="time" class="form-label">Preferred Time</label>
+                                <select class="form-select" id="time">
+                                    <option value="">Any time</option>
+                                    <option value="morning">Morning (8am - 12pm)</option>
+                                    <option value="afternoon">Afternoon (12pm - 5pm)</option>
+                                    <option value="evening">Evening (5pm - 8pm)</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-search me-2"></i> Search Doctors
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Filter Tags -->
+                <div class="filter-tags mt-4" id="filterTags" style="display: none;">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+                
+                <!-- View Options -->
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <h5 class="mb-0" id="resultsCount">Showing 0 doctors</h5>
+                    <div class="view-options">
+                        <span class="view-option active" data-view="grid"><i class="fas fa-th-large"></i> Grid</span>
+                        <span class="view-option" data-view="list"><i class="fas fa-list"></i> List</span>
+                    </div>
+                </div>
+                
+                <!-- Search Results -->
+                <div class="results-section mt-4" id="resultsSection" style="display: none;">
+                    <div id="doctorResults" class="doctor-grid">
+                        <!-- Results will be populated by JavaScript -->
+                    </div>
+                </div>
+                
+                <!-- No Results Message -->
+                <div class="alert alert-warning text-center mt-4" id="noResults" style="display: none;">
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i> No doctors available</h4>
+                    <p class="mb-0">No doctors match your search criteria. Please try different filters or time.</p>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-primary me-2" onclick="clearFilters()">Clear Filters</button>
+                        <a href="Virtual_Consultation.html" class="btn btn-primary">Try Virtual Consultation</a>
+                    </div>
+                </div>
+                
+                <!-- Navigation Buttons -->
+                <div class="nav-buttons mt-5">
+                    <a href="HealthBridge.html" class="nav-btn" style="background: linear-gradient(90deg, #2c6fbb, #4fb0af); color: white;">
+                        <i class="fas fa-home me-2"></i> Back to Home
+                    </a>
+                    <a href="Book_Appointment.html" class="nav-btn" style="background: linear-gradient(90deg, #673ab7, #311b92); color: white;">
+                        <i class="fas fa-calendar-check me-2"></i> Book Appointment
+                    </a>
+                    <a href="Virtual_Consultation.html" class="nav-btn" style="background: linear-gradient(90deg, #00bcd4, #006064); color: white;">
+                        <i class="fas fa-video me-2"></i> Virtual Consultation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    
+
+    <!-- Appointment Modal -->
+    <div class="modal fade" id="appointmentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="appointmentDoctorName">Book Appointment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="appointmentForm">
+                        <input type="hidden" id="selectedDoctorId">
+                        <input type="hidden" id="selectedTimeSlot">
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="patientName" class="form-label">Your Name</label>
+                                <input type="text" class="form-control" id="patientName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="patientEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="patientEmail" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="appointmentDate" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="appointmentDate" readonly>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Selected Time</label>
+                            <p class="form-control-static fw-bold" id="displayTimeSlot"></p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">Reason for Visit</label>
+                            <textarea class="form-control" id="reason" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="consentCheck" required>
+                            <label class="form-check-label" for="consentCheck">
+                                I consent to HealthBridge storing my information for appointment purposes
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">Confirm Appointment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Set minimum date to today
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+            
+            // If no date is selected, set it to today
+            if (!document.getElementById('date').value) {
+                document.getElementById('date').value = today;
+            }
+            
+            // Set up view options
+            setupViewOptions();
+        });
+        
+        // Sample doctor data (in a real application, this would come from a backend)
+        const doctors = [
+            {
+                id: 1,
+                name: "Dr. Sarah Johnson",
+                specialty: "Cardiology",
+                specialtyCode: "CARD001",
+                location: "Toronto",
+                availableDates: {
+                    "2023-12-15": ["09:00", "10:30", "14:00", "15:30"],
+                    "2023-12-16": ["08:30", "11:00", "13:30", "16:00"],
+                    "2023-12-18": ["09:30", "11:30", "14:30", "16:30"]
+                },
+                image: "https://randomuser.me/api/portraits/women/65.jpg",
+                rating: 4.8,
+                reviews: 124,
+                nextAvailable: "2023-12-15 at 09:00",
+                availability: "high",
+                languages: ["English", "French"],
+                yearsExperience: 12
+            },
+            {
+                id: 2,
+                name: "Dr. Michael Chen",
+                specialty: "Pediatrics",
+                specialtyCode: "PED002",
+                location: "Vancouver",
+                availableDates: {
+                    "2023-12-15": ["10:00", "11:30", "15:00"],
+                    "2023-12-17": ["08:00", "09:30", "13:00", "14:30", "16:00"],
+                    "2023-12-18": ["09:00", "10:30", "14:00", "15:30"]
+                },
+                image: "https://randomuser.me/api/portraits/men/41.jpg",
+                rating: 4.9,
+                reviews: 98,
+                nextAvailable: "2023-12-15 at 10:00",
+                availability: "high",
+                languages: ["English", "Mandarin"],
+                yearsExperience: 8
+            },
+            {
+                id: 3,
+                name: "Dr. Emily Rodriguez",
+                specialty: "Orthopedics",
+                specialtyCode: "ORT003",
+                location: "Montreal",
+                availableDates: {
+                    "2023-12-16": ["08:30", "10:00", "11:30", "14:00", "15:30"],
+                    "2023-12-17": ["09:00", "10:30", "13:30", "15:00"],
+                    "2023-12-19": ["08:00", "09:30", "11:00", "13:30", "15:00"]
+                },
+                image: "https://randomuser.me/api/portraits/women/32.jpg",
+                rating: 4.7,
+                reviews: 87,
+                nextAvailable: "2023-12-16 at 08:30",
+                availability: "medium",
+                languages: ["English", "French", "Spanish"],
+                yearsExperience: 15
+            },
+            {
+                id: 4,
+                name: "Dr. James Wilson",
+                specialty: "Neurology",
+                specialtyCode: "NEU004",
+                location: "Toronto",
+                availableDates: {
+                    "2023-12-15": ["09:30", "11:00", "14:30"],
+                    "2023-12-16": ["08:00", "10:30", "13:00", "15:30"],
+                    "2023-12-18": ["09:00", "11:30", "14:00", "16:00"]
+                },
+                image: "https://randomuser.me/api/portraits/men/22.jpg",
+                rating: 4.9,
+                reviews: 112,
+                nextAvailable: "2023-12-15 at 09:30",
+                availability: "low",
+                languages: ["English"],
+                yearsExperience: 20
+            },
+            {
+                id: 5,
+                name: "Dr. Lisa Taylor",
+                specialty: "Dermatology",
+                specialtyCode: "DER005",
+                location: "Calgary",
+                availableDates: {
+                    "2023-12-15": ["10:00", "11:30", "14:00", "15:30"],
+                    "2023-12-17": ["08:30", "10:00", "13:30", "15:00"],
+                    "2023-12-19": ["09:00", "10:30", "14:30", "16:00"]
+                },
+                image: "https://randomuser.me/api/portraits/women/45.jpg",
+                rating: 4.8,
+                reviews: 76,
+                nextAvailable: "2023-12-15 at 10:00",
+                availability: "high",
+                languages: ["English", "French"],
+                yearsExperience: 9
+            },
+            {
+                id: 6,
+                name: "Dr. Robert Kim",
+                specialty: "Cardiology",
+                specialtyCode: "CARD006",
+                location: "Toronto",
+                availableDates: {
+                    "2023-12-15": ["08:00", "09:30", "11:00", "13:30"],
+                    "2023-12-16": ["09:00", "10:30", "14:00", "15:30"],
+                    "2023-12-18": ["08:30", "10:00", "11:30", "14:30"]
+                },
+                image: "https://randomuser.me/api/portraits/men/32.jpg",
+                rating: 4.6,
+                reviews: 92,
+                nextAvailable: "2023-12-15 at 08:00",
+                availability: "medium",
+                languages: ["English", "Korean"],
+                yearsExperience: 11
+            },
+            {
+                id: 7,
+                name: "Dr. Priya Sharma",
+                specialty: "Pediatrics",
+                specialtyCode: "PED007",
+                location: "Ottawa",
+                availableDates: {
+                    "2023-12-15": ["09:00", "10:30", "14:00", "15:30"],
+                    "2023-12-16": ["08:30", "11:00", "13:30", "16:00"],
+                    "2023-12-19": ["09:30", "11:30", "14:30", "16:30"]
+                },
+                image: "https://randomuser.me/api/portraits/women/28.jpg",
+                rating: 4.9,
+                reviews: 105,
+                nextAvailable: "2023-12-15 at 09:00",
+                availability: "high",
+                languages: ["English", "Hindi"],
+                yearsExperience: 7
+            },
+            {
+                id: 8,
+                name: "Dr. David Smith",
+                specialty: "Ophthalmology",
+                specialtyCode: "OPH008",
+                location: "Vancouver",
+                availableDates: {
+                    "2023-12-15": ["10:00", "11:30", "15:00"],
+                    "2023-12-17": ["08:00", "09:30", "13:00", "14:30", "16:00"],
+                    "2023-12-18": ["09:00", "10:30", "14:00", "15:30"]
+                },
+                image: "https://randomuser.me/api/portraits/men/45.jpg",
+                rating: 4.7,
+                reviews: 88,
+                nextAvailable: "2023-12-15 at 10:00",
+                availability: "medium",
+                languages: ["English", "Spanish"],
+                yearsExperience: 14
+            }
+        ];
+        
+        // Set up view options
+        function setupViewOptions() {
+            const viewOptions = document.querySelectorAll('.view-option');
+            viewOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    viewOptions.forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const viewType = this.getAttribute('data-view');
+                    const doctorResults = document.getElementById('doctorResults');
+                    
+                    if (viewType === 'list') {
+                        doctorResults.classList.remove('doctor-grid');
+                        doctorResults.classList.add('doctor-list-view');
+                    } else {
+                        doctorResults.classList.remove('doctor-list-view');
+                        doctorResults.classList.add('doctor-grid');
+                    }
+                });
+            });
+        }
+        
+        // Form submission handler
+        document.getElementById('searchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const specialty = document.getElementById('specialty').value;
+            const location = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const timePreference = document.getElementById('time').value;
+            
+            // Update filter tags
+            updateFilterTags(specialty, location, date, timePreference);
+            
+            // Filter doctors based on search criteria
+            let filteredDoctors = doctors.filter(doctor => {
+                let matches = true;
+                
+                if (specialty && doctor.specialty.toLowerCase() !== specialty.toLowerCase()) {
+                    matches = false;
+                }
+                
+                if (location && doctor.location.toLowerCase() !== location.toLowerCase()) {
+                    matches = false;
+                }
+                
+                if (date && (!doctor.availableDates[date] || doctor.availableDates[date].length === 0)) {
+                    matches = false;
+                }
+                
+                return matches;
+            });
+            
+            // Display results or no results message
+            const resultsSection = document.getElementById('resultsSection');
+            const noResults = document.getElementById('noResults');
+            const doctorResults = document.getElementById('doctorResults');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            if (filteredDoctors.length > 0) {
+                doctorResults.innerHTML = '';
+                filteredDoctors.forEach(doctor => {
+                    const viewType = document.querySelector('.view-option.active').getAttribute('data-view');
+                    if (viewType === 'list') {
+                        doctorResults.appendChild(createDoctorListItem(doctor, date, timePreference));
+                    } else {
+                        doctorResults.appendChild(createDoctorCard(doctor, date, timePreference));
+                    }
+                });
+                
+                resultsSection.style.display = 'block';
+                noResults.style.display = 'none';
+                resultsCount.textContent = `Showing ${filteredDoctors.length} doctors`;
+            } else {
+                resultsSection.style.display = 'none';
+                noResults.style.display = 'block';
+                resultsCount.textContent = 'Showing 0 doctors';
+            }
+        });
+        
+        // Update filter tags
+        function updateFilterTags(specialty, location, date, timePreference) {
+            const filterTags = document.getElementById('filterTags');
+            filterTags.innerHTML = '';
+            
+            if (specialty || location || date || timePreference) {
+                filterTags.style.display = 'flex';
+                
+                if (specialty) {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `Specialty: ${specialty} <span class="close" onclick="clearFilter('specialty')">&times;</span>`;
+                    filterTags.appendChild(tag);
+                }
+                
+                if (location) {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `Location: ${location} <span class="close" onclick="clearFilter('location')">&times;</span>`;
+                    filterTags.appendChild(tag);
+                }
+                
+                if (date) {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `Date: ${date} <span class="close" onclick="clearFilter('date')">&times;</span>`;
+                    filterTags.appendChild(tag);
+                }
+                
+                if (timePreference) {
+                    const tag = document.createElement('div');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `Time: ${timePreference} <span class="close" onclick="clearFilter('time')">&times;</span>`;
+                    filterTags.appendChild(tag);
+                }
+            } else {
+                filterTags.style.display = 'none';
+            }
+        }
+        
+        // Clear specific filter
+        function clearFilter(filterType) {
+            if (filterType === 'specialty') {
+                document.getElementById('specialty').value = '';
+            } else if (filterType === 'location') {
+                document.getElementById('location').value = '';
+            } else if (filterType === 'date') {
+                document.getElementById('date').value = '';
+            } else if (filterType === 'time') {
+                document.getElementById('time').value = '';
+            }
+            
+            document.getElementById('searchForm').dispatchEvent(new Event('submit'));
+        }
+        
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('specialty').value = '';
+            document.getElementById('location').value = '';
+            document.getElementById('date').value = '';
+            document.getElementById('time').value = '';
+            
+            document.getElementById('searchForm').dispatchEvent(new Event('submit'));
+        }
+        
+        // Create doctor card element (grid view)
+        function createDoctorCard(doctor, selectedDate, timePreference) {
+            const card = document.createElement('div');
+            card.className = 'card doctor-card';
+            
+            // Get available time slots for the selected date
+            const availableSlots = selectedDate ? (doctor.availableDates[selectedDate] || []) : [];
+            
+            card.innerHTML = `
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <img src="${doctor.image}" alt="${doctor.name}" class="doctor-img mb-3">
+                            <h5>${doctor.name}</h5>
+                            <div class="specialty-badge">${doctor.specialty}</div>
+                            <p class="mt-2 mb-1">Code: ${doctor.specialtyCode}</p>
+                            <div class="d-flex justify-content-center align-items-center mt-2">
+                                <span class="text-warning">
+                                    <i class="fas fa-star"></i> ${doctor.rating}
+                                </span>
+                                <span class="ms-2 text-muted">(${doctor.reviews} reviews)</span>
+                            </div>
+                            <p class="mb-0 mt-2"><i class="fas fa-map-marker-alt me-1"></i> ${doctor.location}</p>
+                            <div class="availability-badge availability-${doctor.availability} mt-2">
+                                ${doctor.availability === 'high' ? 'High Availability' : 
+                                  doctor.availability === 'medium' ? 'Medium Availability' : 'Limited Availability'}
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <h5>Availability on ${selectedDate || 'selected date'}</h5>
+                            ${selectedDate ? `
+                                ${availableSlots.length > 0 ? `
+                                    <p>Available time slots:</p>
+                                    <div class="time-slots">
+                                        ${availableSlots.map(slot => `
+                                            <span class="time-slot" data-time="${slot}" onclick="selectTimeSlot(this, ${doctor.id}, '${selectedDate}')">${slot}</span>
+                                        `).join('')}
+                                    </div>
+                                    <div class="doctor-details">
+                                        <p class="mb-1"><strong>Next available:</strong> ${doctor.nextAvailable}</p>
+                                        <p class="mb-0"><strong>Languages:</strong> ${doctor.languages.join(', ')}</p>
+                                        <p class="mb-0"><strong>Experience:</strong> ${doctor.yearsExperience} years</p>
+                                    </div>
+                                ` : `
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-circle me-1"></i> Not available on this date
+                                    </div>
+                                    <p>Next available: ${doctor.nextAvailable}</p>
+                                `}
+                            ` : `
+                                <p class="text-muted">Select a date to see available time slots</p>
+                                <p>Next available: ${doctor.nextAvailable}</p>
+                            `}
+                        </div>
+                        <div class="col-md-4 text-center">
+                            ${availableSlots.length > 0 ? `
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-primary" onclick="showAppointmentModal(${doctor.id}, '${selectedDate}')" ${!selectedDate ? 'disabled' : ''}>
+                                        <i class="fas fa-calendar-check me-1"></i> Book Appointment
+                                    </button>
+                                    <a href="Virtual_Consultation.html" class="btn btn-outline-primary">
+                                        <i class="fas fa-video me-1"></i> Virtual Visit
+                                    </a>
+                                    <a href="#" class="btn btn-outline-secondary">
+                                        <i class="fas fa-info-circle me-1"></i> View Profile
+                                    </a>
+                                </div>
+                            ` : `
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-1"></i> Check availability for other dates
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <a href="Virtual_Consultation.html" class="btn btn-outline-primary">
+                                        <i class="fas fa-video me-1"></i> Virtual Consultation
+                                    </a>
+                                    <button class="btn btn-outline-secondary">
+                                        <i class="fas fa-bell me-1"></i> Notify When Available
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        // Create doctor list item (list view)
+        function createDoctorListItem(doctor, selectedDate, timePreference) {
+            const listItem = document.createElement('div');
+            listItem.className = 'doctor-list-item';
+            
+            // Get available time slots for the selected date
+            const availableSlots = selectedDate ? (doctor.availableDates[selectedDate] || []) : [];
+            
+            listItem.innerHTML = `
+                <div class="flex-shrink-0">
+                    <img src="${doctor.image}" alt="${doctor.name}" width="80" height="80" class="rounded-circle">
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h5 class="mb-1">${doctor.name} <span class="specialty-badge">${doctor.specialty}</span></h5>
+                    <p class="mb-1"><i class="fas fa-map-marker-alt me-1"></i> ${doctor.location} | <span class="text-warning"><i class="fas fa-star"></i> ${doctor.rating}</span> (${doctor.reviews} reviews)</p>
+                    <p class="mb-1"><strong>Next available:</strong> ${doctor.nextAvailable}</p>
+                    <div class="availability-badge availability-${doctor.availability} d-inline-block me-2">
+                        ${doctor.availability === 'high' ? 'High Availability' : 
+                          doctor.availability === 'medium' ? 'Medium Availability' : 'Limited Availability'}
+                    </div>
+                    <span class="text-muted"><i class="fas fa-language me-1"></i> ${doctor.languages.join(', ')}</span>
+                </div>
+                <div class="flex-shrink-0">
+                    ${availableSlots.length > 0 ? `
+                        <button class="btn btn-primary btn-sm" onclick="showAppointmentModal(${doctor.id}, '${selectedDate}')">
+                            <i class="fas fa-calendar-check me-1"></i> Book
+                        </button>
+                    ` : `
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-bell me-1"></i> Notify
+                        </button>
+                    `}
+                    <a href="Virtual_Consultation.html" class="btn btn-outline-primary btn-sm mt-1">
+                        <i class="fas fa-video me-1"></i> Virtual
+                    </a>
+                </div>
+            `;
+            
+            return listItem;
+        }
+        
+        // Select time slot
+        function selectTimeSlot(element, doctorId, date) {
+            // Remove selected class from all time slots
+            const allSlots = element.parentElement.querySelectorAll('.time-slot');
+            allSlots.forEach(slot => slot.classList.remove('selected'));
+            
+            // Add selected class to clicked time slot
+            element.classList.add('selected');
+            
+            // Store the selected time slot
+            document.getElementById('selectedTimeSlot').value = element.dataset.time;
+            document.getElementById('selectedDoctorId').value = doctorId;
+            
+            // Update the appointment modal if it's open
+            if (document.getElementById('appointmentDate').value === date) {
+                document.getElementById('displayTimeSlot').textContent = element.dataset.time;
+            }
+        }
+        
+        // Show appointment modal
+        function showAppointmentModal(doctorId, date) {
+            const doctor = doctors.find(d => d.id === doctorId);
+            if (!doctor) return;
+            
+            // Check if a time slot is selected
+            const selectedTime = document.getElementById('selectedTimeSlot').value;
+            if (!selectedTime) {
+                alert('Please select a time slot first');
+                return;
+            }
+            
+            // Set modal values
+            document.getElementById('appointmentDoctorName').textContent = `Book Appointment with ${doctor.name}`;
+            document.getElementById('selectedDoctorId').value = doctorId;
+            document.getElementById('appointmentDate').value = date;
+            document.getElementById('displayTimeSlot').textContent = selectedTime;
+            
+            // Show the modal
+            const appointmentModal = new bootstrap.Modal(document.getElementById('appointmentModal'));
+            appointmentModal.show();
+        }
+        
+        // Handle appointment form submission
+        document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const doctorId = document.getElementById('selectedDoctorId').value;
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('selectedTimeSlot').value;
+            const patientName = document.getElementById('patientName').value;
+            const patientEmail = document.getElementById('patientEmail').value;
+            
+            // In a real application, this would send the data to a backend
+            alert(`Appointment booked successfully!\n\nDoctor: ${doctors.find(d => d.id == doctorId).name}\nDate: ${date}\nTime: ${time}\nPatient: ${patientName}\nEmail: ${patientEmail}`);
+            
+            // Close the modal
+            const appointmentModal = bootstrap.Modal.getInstance(document.getElementById('appointmentModal'));
+            appointmentModal.hide();
+            
+            // Reset the form
+            this.reset();
+        });
+        
+        // Simulated backend functionality
+        function showSignup() {
+            alert('Sign up functionality would be implemented here.');
+        }
+        
+        function signOut() {
+            if (confirm("Are you sure you want to sign out?")) {
+                alert("You have been signed out successfully.");
+                window.location.href = "Login.html";
+            }
+        }
+</script>
+</body>
+</html>

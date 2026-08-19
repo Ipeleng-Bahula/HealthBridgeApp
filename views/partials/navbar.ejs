@@ -1,0 +1,84 @@
+<%
+    let initials = 'HB';
+    if (user && user.name) {
+        initials = user.name.trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase();
+    }
+%>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav class="hb-topbar" aria-label="Main navigation">
+    <div class="container hb-topbar-inner">
+        <button class="hb-burger" type="button" data-bs-toggle="offcanvas" data-bs-target="#hbMenu" aria-controls="hbMenu" aria-label="Open menu">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <a class="hb-brand" href="<%= user ? '/HealthBridge.html' : '/' %>">
+            <i class="fas fa-hospital-heart me-2" aria-hidden="true"></i>
+            <strong>HealthBridge</strong>
+        </a>
+
+        <div class="hb-topbar-right">
+            <% if (user) { %>
+                <a href="/Profile.html" class="hb-avatar" aria-label="View profile for <%= user.name %>" title="<%= user.name %>">
+                    <%= initials %>
+                </a>
+            <% } else { %>
+                <a href="/Login.html" class="btn btn-outline-light btn-sm">Log In</a>
+                <a href="/Signup.html" class="btn btn-light btn-sm ms-2">Sign Up</a>
+            <% } %>
+        </div>
+    </div>
+</nav>
+
+<div class="offcanvas offcanvas-start hb-offcanvas" tabindex="-1" id="hbMenu" aria-labelledby="hbMenuLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="hbMenuLabel">
+            <i class="fas fa-hospital-heart me-2" aria-hidden="true"></i>Menu
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+    </div>
+    <div class="offcanvas-body">
+        <% if (user) { %>
+        <a href="/Profile.html" class="hb-menu-profile">
+            <span class="hb-avatar hb-avatar-lg"><%= initials %></span>
+            <span>
+                <span class="hb-menu-name"><%= user.name %></span>
+                <span class="hb-menu-role"><%= user.role === 'doctor' ? 'Doctor' : 'Patient' %> · <%= user.province %></span>
+            </span>
+        </a>
+        <% } %>
+
+        <ul class="hb-menu-list">
+            <li><a href="<%= user ? '/HealthBridge.html' : '/' %>" class="<%= activePage === 'home' ? 'active' : '' %>"><i class="fas fa-house" aria-hidden="true"></i>Home</a></li>
+
+            <% if (user) { %>
+                <li class="hb-menu-heading">Features</li>
+                <li><a href="/Checking_a_doctor.html" class="<%= activePage === 'checking_a_doctor' ? 'active' : '' %>"><i class="fas fa-user-doctor" aria-hidden="true"></i>Doctor Verification</a></li>
+                <% if (user.role === 'doctor') { %>
+                <li><a href="/Queue_Management.html" class="<%= activePage === 'queue_management' ? 'active' : '' %>"><i class="fas fa-list-check" aria-hidden="true"></i>Queue Management</a></li>
+                <li><a href="/Inter_Provincial_Data.html" class="<%= activePage === 'inter_provincial_data' ? 'active' : '' %>"><i class="fas fa-database" aria-hidden="true"></i>Inter-Provincial Data</a></li>
+                <% } %>
+                <li><a href="/Rural_Health.html" class="<%= activePage === 'rural_health' ? 'active' : '' %>"><i class="fas fa-tree" aria-hidden="true"></i>Rural Health</a></li>
+                <li><a href="/Medicine_Delivery.html" class="<%= activePage === 'medicine_delivery' ? 'active' : '' %>"><i class="fas fa-truck-medical" aria-hidden="true"></i>Medicine Delivery</a></li>
+                <li><a href="/Book_Appointment.html" class="<%= activePage === 'book_appointment' ? 'active' : '' %>"><i class="fas fa-calendar-check" aria-hidden="true"></i>Book Appointments</a></li>
+                <li><a href="/Virtual_Consultation.html" class="<%= activePage === 'virtual_consultation' ? 'active' : '' %>"><i class="fas fa-video" aria-hidden="true"></i>Virtual Consultation</a></li>
+                <li><a href="/Undocumented_Patient_Care.html" class="<%= activePage === 'undocumented_patient_care' ? 'active' : '' %>"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i>Undocumented Care</a></li>
+
+                <li class="hb-menu-heading">Account</li>
+                <li><a href="/Profile.html" class="<%= activePage === 'profile' ? 'active' : '' %>"><i class="fas fa-id-card" aria-hidden="true"></i>Profile</a></li>
+                <li><a href="/Settings.html" class="<%= activePage === 'settings' ? 'active' : '' %>"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a></li>
+            <% } %>
+
+            <li class="hb-menu-heading">&nbsp;</li>
+            <li><a href="/Privacy-Policy.html" class="<%= activePage === 'privacy' ? 'active' : '' %>"><i class="fas fa-shield-halved" aria-hidden="true"></i>Privacy Policy</a></li>
+        </ul>
+
+        <% if (user) { %>
+        <form action="/logout" method="POST" class="hb-menu-signout">
+            <button type="submit" class="btn btn-outline-danger w-100">
+                <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>Sign Out
+            </button>
+        </form>
+        <% } %>
+    </div>
+</div>

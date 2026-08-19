@@ -1,0 +1,18 @@
+{
+  "name": "healthbridge",
+  "version": "1.0.0",
+  "description": "HealthBridge - healthcare access platform (demo build with auth, RBAC, and audit logging)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node data/seed.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-flash": "^0.1.1",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0"
+  }
+}

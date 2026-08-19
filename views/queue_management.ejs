@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Queue Management' }) %>
+<style>
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f0ff 100%);
+            min-height: 100vh;
+            padding: 70px 20px 20px;
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #4a6fa5 0%, #2c3e50 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #4CAF50;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            text-decoration: none;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-btn.home {
+            background: #4CAF50;
+        }
+        
+        .nav-btn.signout {
+            background: #e74c3c;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+        }
+        
+        .welcome-panel {
+            background: linear-gradient(135deg, #4a6fa5 0%, #2c3e50 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .queue-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+        
+        .welcome-header {
+            margin-bottom: 30px;
+        }
+        
+        .welcome-header h2 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .appointment-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .prescription-badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .service-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .service-card h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .service-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 20px 0;
+        }
+        
+        .queue-status {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .hospital-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .wait-time {
+            font-size: 42px;
+            font-weight: 700;
+            color: #3498db;
+            margin: 10px 0;
+        }
+        
+        .wait-label {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        
+        .check-in-btn {
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .check-in-btn:hover {
+            background: linear-gradient(90deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .reschedule-btn {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .reschedule-btn:hover {
+            background: linear-gradient(90deg, #c0392b, #e74c3c);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .reschedule-note {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .reschedule-note i {
+            color: #ff9800;
+            margin-right: 10px;
+            font-size: 16px;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .action-btn {
+            background: white;
+            border: 2px solid #e0e7ff;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .action-btn:hover {
+            border-color: #3498db;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .action-btn i {
+            font-size: 24px;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        
+        .action-btn span {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        /* Reschedule Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .time-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .time-option {
+            padding: 15px;
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-option:hover {
+            border-color: #3498db;
+            background: #f0f7ff;
+        }
+        
+        .time-option.selected {
+            border-color: #3498db;
+            background: #3498db;
+            color: white;
+        }
+        
+        .confirm-btn {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .confirm-btn:hover {
+            background: linear-gradient(90deg, #2E7D32, #4CAF50);
+        }
+        
+        /* Mobile Navigation */
+        .mobile-nav-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #2c3e50;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .mobile-nav-toggle {
+                display: block;
+            }
+            
+            .time-options {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-panel, .queue-panel {
+                padding: 20px;
+            }
+        }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'queue_management', user: user }) %>
+
+<main id="main-content">
+    <div class="container">
+        <div class="welcome-panel">
+            <div class="welcome-header">
+                <h2>Welcome, <%= user.name %></h2>
+                <div class="appointment-badge">
+                    <i class="far fa-calendar-alt"></i> Next appointment: Today, 3:00 PM
+                </div>
+                <div class="prescription-badge">
+                    <i class="fas fa-pills"></i> Prescription ready for delivery
+                </div>
+            </div>
+            
+            <div class="service-card">
+                <h3><i class="fas fa-video"></i> Virtual Consultation</h3>
+                <p>Dr. Melissa Chen - Cardiology</p>
+                <p>Scheduled for today at 2:30 PM</p>
+            </div>
+            
+            <div class="service-card">
+                <h3><i class="fas fa-flask"></i> Lab Results</h3>
+                <p>Blood work from June 12, 2023</p>
+                <p>Ready for review</p>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="service-card">
+                <h3><i class="fas fa-bolt"></i> Energy Assistance</h3>
+                <p>Contact our free energy call center</p>
+                <p>Call 1-800-HELP-NOW</p>
+            </div>
+        </div>
+        
+        <div class="queue-panel">
+            <h1>My Queue Status</h1>
+            
+            <div class="queue-status">
+                <div class="hospital-name">
+                    <i class="fas fa-hospital"></i> Toronto General Hospital
+                </div>
+                <div class="wait-time" id="countdown">14:00</div>
+                <div class="wait-label">Estimated wait time</div>
+                <p id="patients-ahead">3 patients ahead of you</p>
+                
+                <button class="check-in-btn" id="check-in-btn">
+                    <i class="fas fa-mobile-alt"></i> Check-In Remotely
+                </button>
+                
+                <!-- Added reschedule note -->
+                <div class="reschedule-note">
+                    <i class="fas fa-info-circle"></i>
+                    <span>If the doctor is running late, you can reschedule your appointment</span>
+                </div>
+                
+                <button class="reschedule-btn" id="reschedule-btn">
+                    <i class="fas fa-calendar-times"></i> Reschedule Appointment
+                </button>
+            </div>
+            
+            <h2>Quick Actions</h2>
+            <div class="quick-actions">
+                <a href="Book_Appointment.html" class="action-btn">
+                    <i class="far fa-calendar-plus"></i>
+                    <span>Book Appointment</span>
+                </a>
+                <a href="Medicine_Delivery.html" class="action-btn">
+                    <i class="fas fa-file-prescription"></i>
+                    <span>Request Prescription</span>
+                </a>
+                <a href="Checking_a_doctor.html" class="action-btn">
+                    <i class="fas fa-user-md"></i>
+                    <span>Find Doctors</span>
+                </a>
+                <a href="Virtual_Consultation.html" class="action-btn">
+                    <i class="fas fa-video"></i>
+                    <span>Virtual Consultation</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reschedule Modal -->
+    <div class="modal" id="reschedule-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Reschedule Appointment</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <p>Select a new time slot for your appointment with Dr. Melissa Chen:</p>
+            
+            <div class="time-options">
+                <div class="time-option" data-time="Today, 4:30 PM">
+                    <h3>Today</h3>
+                    <p>4:30 PM</p>
+                </div>
+                <div class="time-option" data-time="Today, 5:15 PM">
+                    <h3>Today</h3>
+                    <p>5:15 PM</p>
+                </div>
+                <div class="time-option" data-time="Tomorrow, 9:00 AM">
+                    <h3>Tomorrow</h3>
+                    <p>9:00 AM</p>
+                </div>
+                <div class="time-option" data-time="Tomorrow, 10:30 AM">
+                    <h3>Tomorrow</h3>
+                    <p>10:30 AM</p>
+                </div>
+            </div>
+            
+            <button class="confirm-btn" id="confirm-reschedule">Confirm Reschedule</button>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+            // Mobile navigation toggle
+            const mobileNavToggle = document.querySelector('.mobile-nav-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            
+            mobileNavToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+                
+                // Change icon based on menu state
+                const icon = mobileNavToggle.querySelector('i');
+                if (navLinks.classList.contains('active')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+            
+            // Countdown timer
+            const countdownElement = document.getElementById('countdown');
+            const patientsAheadElement = document.getElementById('patients-ahead');
+            let minutes = 14;
+            let seconds = 0;
+            let patientsAhead = 3;
+            
+            function updateCountdown() {
+                // Format the time as MM:SS
+                countdownElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Update seconds and minutes
+                if (seconds === 0) {
+                    if (minutes === 0) {
+                        // Countdown finished
+                        countdownElement.textContent = "00:00";
+                        countdownElement.style.color = '#4CAF50';
+                        patientsAheadElement.textContent = "Your turn! Please proceed to room 304.";
+                        clearInterval(countdownInterval);
+                        return;
+                    } else {
+                        minutes--;
+                        seconds = 59;
+                        
+                        // Randomly reduce the number of patients ahead
+                        if (patientsAhead > 0 && Math.random() > 0.7) {
+                            patientsAhead--;
+                            patientsAheadElement.textContent = `${patientsAhead} patient${patientsAhead !== 1 ? 's' : ''} ahead of you`;
+                        }
+                    }
+                } else {
+                    seconds--;
+                }
+            }
+            
+            // Initial call to set the countdown
+            updateCountdown();
+            
+            // Update countdown every second
+            const countdownInterval = setInterval(updateCountdown, 1000);
+            
+            // Check-in button functionality
+            const checkInBtn = document.getElementById('check-in-btn');
+            checkInBtn.addEventListener('click', function() {
+                alert('You have successfully checked in remotely. Your position in the queue is confirmed.');
+                checkInBtn.innerHTML = '<i class="fas fa-check"></i> Checked In Successfully';
+                checkInBtn.style.background = 'linear-gradient(90deg, #4CAF50, #2E7D32)';
+                checkInBtn.disabled = true;
+            });
+            
+            // Reschedule functionality
+            const rescheduleBtn = document.getElementById('reschedule-btn');
+            const rescheduleModal = document.getElementById('reschedule-modal');
+            const closeModal = document.getElementById('close-modal');
+            const timeOptions = document.querySelectorAll('.time-option');
+            const confirmReschedule = document.getElementById('confirm-reschedule');
+            let selectedTime = null;
+            
+            rescheduleBtn.addEventListener('click', function() {
+                rescheduleModal.style.display = 'flex';
+            });
+            
+            closeModal.addEventListener('click', function() {
+                rescheduleModal.style.display = 'none';
+            });
+            
+            timeOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    timeOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Store the selected time
+                    selectedTime = this.getAttribute('data-time');
+                });
+            });
+            
+            confirmReschedule.addEventListener('click', function() {
+                if (selectedTime) {
+                    alert(`Your appointment has been rescheduled to ${selectedTime}.`);
+                    rescheduleModal.style.display = 'none';
+                    
+                    // Update the appointment badge
+                    const appointmentBadge = document.querySelector('.appointment-badge');
+                    appointmentBadge.innerHTML = `<i class="far fa-calendar-alt"></i> Next appointment: ${selectedTime}`;
+                    
+                    // Reset the countdown to a new random value between 10-20 minutes
+                    minutes = Math.floor(Math.random() * 11) + 10;
+                    seconds = 0;
+                    patientsAhead = Math.floor(Math.random() * 5) + 1;
+                    patientsAheadElement.textContent = `${patientsAhead} patients ahead of you`;
+                    countdownElement.style.color = '#3498db';
+                    
+                    // Restart the countdown if it was finished
+                    if (countdownInterval === null) {
+                        setInterval(updateCountdown, 1000);
+                    }
+                } else {
+                    alert('Please select a new time slot for your appointment.');
+                }
+            });
+            
+            // Close modal if clicked outside of content
+            window.addEventListener('click', function(event) {
+                if (event.target === rescheduleModal) {
+                    rescheduleModal.style.display = 'none';
+                }
+            });
+        });
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Privacy Policy' }) %>
+<style>
+    .policy-content h2 { color: var(--primary); margin-top: 2rem; }
+    .policy-content { max-width: 800px; margin: 0 auto; }
+    .legal-note { background: #eaf1fb; border-left: 4px solid var(--primary); padding: 14px 18px; border-radius: 8px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'privacy', user: user }) %>
+
+<main id="main-content" class="container py-5">
+    <div class="policy-content">
+        <h1>Privacy Policy</h1>
+        <p class="text-muted">Last updated: <%= new Date().toLocaleDateString('en-ZA', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+
+        <div class="legal-note">
+            <strong>Note:</strong> This is a template written to reflect the general principles of South
+            Africa's Protection of Personal Information Act (POPIA). It is a starting point for
+            discussion with a qualified privacy lawyer before this project handles real patient data —
+            it is not legal advice and has not been reviewed by one.
+        </div>
+
+        <h2>What we collect</h2>
+        <p>
+            To provide care coordination, HealthBridge collects account details (name, email, province),
+            health records shared with your treating clinicians, and appointment, delivery, and
+            consultation history you create while using the platform.
+        </p>
+
+        <h2>Why we collect it</h2>
+        <p>
+            Information is processed for the specific purpose of coordinating your healthcare — matching
+            you with doctors, tracking medicine deliveries, scheduling consultations, and letting
+            authorised doctors view relevant medical history if you're treated in a different province.
+            We do not use your health data for advertising.
+        </p>
+
+        <h2>Who can see your data</h2>
+        <p>
+            Only clinicians with a <strong>doctor</strong> role can view patient medical records, and only
+            when signed in. Every time a doctor looks up a patient record through Inter-Provincial Data
+            Access, that lookup is written to an access log recording who viewed it, when, and the stated
+            reason — visible on the record itself for accountability.
+        </p>
+
+        <h2>Your rights</h2>
+        <ul>
+            <li>You can request a copy of the personal information we hold about you.</li>
+            <li>You can request corrections to inaccurate information.</li>
+            <li>You can withdraw consent for non-essential processing at any time.</li>
+            <li>You can ask which doctors have accessed your record and when.</li>
+        </ul>
+
+        <h2>Data retention</h2>
+        <p>
+            Health records are retained for as long as your account is active and for any additional
+            period required by South African health record-keeping regulations. You can request account
+            deletion; some records may need to be retained longer where the law requires it.
+        </p>
+
+        <h2>Security</h2>
+        <p>
+            Passwords are never stored in plain text. Access to clinical data is restricted by account
+            role. This demo build stores data in local files for development purposes — a production
+            deployment should add encryption at rest, encrypted transport (HTTPS), and a hardened
+            database before handling real patient information.
+        </p>
+
+        <h2>Contact us</h2>
+        <p>
+            For any question about this policy or to exercise your rights, contact
+            <a href="mailto:privacy@healthbridge.example">privacy@healthbridge.example</a>.
+        </p>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

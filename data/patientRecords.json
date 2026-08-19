@@ -1,0 +1,63 @@
+[
+  {
+    "patientId": "8501015800083",
+    "name": "Nomvula Khumalo",
+    "dob": "1958-03-12",
+    "gender": "Female",
+    "homeProvince": "KwaZulu-Natal",
+    "allergies": [
+      "Penicillin"
+    ],
+    "chronicConditions": [
+      "Type 2 Diabetes",
+      "Hypertension"
+    ],
+    "visits": [
+      {
+        "date": "2026-06-02",
+        "province": "Gauteng",
+        "facility": "HealthBridge Clinic, Pretoria",
+        "summary": "Hypertension review, medication adjusted"
+      },
+      {
+        "date": "2026-03-18",
+        "province": "KwaZulu-Natal",
+        "facility": "Durban Central Hospital",
+        "summary": "Routine bloodwork, all normal"
+      },
+      {
+        "date": "2025-11-05",
+        "province": "KwaZulu-Natal",
+        "facility": "Umlazi Community Health Centre",
+        "summary": "Diabetes screening, referred for follow-up"
+      }
+    ]
+  },
+  {
+    "patientId": "9203127200088",
+    "name": "Johannes van der Merwe",
+    "dob": "1992-03-12",
+    "gender": "Male",
+    "homeProvince": "Western Cape",
+    "allergies": [
+      "None recorded"
+    ],
+    "chronicConditions": [
+      "Asthma"
+    ],
+    "visits": [
+      {
+        "date": "2026-05-14",
+        "province": "Western Cape",
+        "facility": "Cape Town General",
+        "summary": "Asthma review, inhaler prescription renewed"
+      },
+      {
+        "date": "2025-09-01",
+        "province": "Gauteng",
+        "facility": "HealthBridge Clinic, Pretoria",
+        "summary": "Travel checkup, no concerns"
+      }
+    ]
+  }
+]

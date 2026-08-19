@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Rural Health Access' }) %>
+<style>
+:root {
+            --primary: #2c6fbb;
+            --secondary: #4fb0af;
+            --accent: #f38c71;
+            --rural: #ff9800;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 111, 187, 0.8), rgba(44, 111, 187, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23ffffff" opacity="0.2" x="0" y="0" width="100" height="100"/><path fill="%23ffffff" opacity="0.2" d="M0 0L100 100M100 0L0 100" stroke-width="0.5"/></svg>');
+            background-size: cover;
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+        }
+        
+        .rural-card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            height: 100%;
+        }
+        
+        .rural-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--rural);
+            margin-bottom: 1rem;
+        }
+        
+        .btn-rural {
+            background-color: var(--rural);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+        
+        .btn-rural:hover {
+            background-color: #e65100;
+            color: white;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--rural);
+        }
+        
+        .sign-out-btn {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .sign-out-btn:hover {
+            background-color: white;
+            color: var(--primary);
+        }
+        
+        .map-container {
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .location-details {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .rural-resource {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-left: 4px solid var(--rural);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .rural-service-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .rural-service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .service-icon {
+            font-size: 2rem;
+            color: var(--rural);
+            margin-bottom: 15px;
+        }
+        
+        .telemed-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'rural_health', user: user }) %>
+
+<main id="main-content">
+<!-- Navigation -->
+    
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Rural Health Access</h1>
+            <p class="lead mb-4">Specialized healthcare services for rural and remote communities</p>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container mb-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="rural-card card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title section-title">Rural Community Profile</h3>
+                        <p>Please provide your location details to help us connect you with the most appropriate healthcare services for your area.</p>
+                        
+                        <form id="ruralProfileForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="fullName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="fullName" placeholder="Enter your full name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phoneNumber" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phoneNumber" placeholder="Enter your phone number">
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="village" class="form-label">Village/Community Name</label>
+                                    <input type="text" class="form-control" id="village" placeholder="Enter your village name">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="district" class="form-label">District/Region</label>
+                                    <input type="text" class="form-control" id="district" placeholder="Enter your district">
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Full Address</label>
+                                <textarea class="form-control" id="address" rows="2" placeholder="Enter your full address"></textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="population" class="form-label">Approximate Community Population</label>
+                                    <select class="form-select" id="population">
+                                        <option selected>Select population range</option>
+                                        <option value="1-500">1-500 people</option>
+                                        <option value="501-2000">501-2,000 people</option>
+                                        <option value="2001-5000">2,001-5,000 people</option>
+                                        <option value="5001-10000">5,001-10,000 people</option>
+                                        <option value="10001+">10,001+ people</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="healthAccess" class="form-label">Nearest Health Facility Distance</label>
+                                    <select class="form-select" id="healthAccess">
+                                        <option selected>Select distance</option>
+                                        <option value="0-5">Less than 5 km</option>
+                                        <option value="5-10">5-10 km</option>
+                                        <option value="10-20">10-20 km</option>
+                                        <option value="20-50">20-50 km</option>
+                                        <option value="50+">More than 50 km</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="specialNeeds" class="form-label">Special Healthcare Needs in Your Community</label>
+                                <textarea class="form-control" id="specialNeeds" rows="3" placeholder="Describe any specific health challenges or needs in your community"></textarea>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="transportationNeeds">
+                                <label class="form-check-label" for="transportationNeeds">
+                                    Need assistance with transportation to healthcare facilities
+                                </label>
+                            </div>
+                            
+                            <button type="button" class="btn btn-rural" onclick="saveRuralProfile()">
+                                <i class="fas fa-save me-2"></i> Save Profile
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="rural-card card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title section-title">Your Location</h3>
+                        <p>Please allow location access or place a marker on the map to show where you are located. This helps us connect you with nearby services.</p>
+                        
+                        <div class="map-container" id="map"></div>
+                        
+                        <div class="location-details">
+                            <h5>Location Details</h5>
+                            <p id="locationAddress">No location selected yet. Please place a marker on the map.</p>
+                            <button class="btn btn-outline-primary btn-sm" onclick="locateMe()">
+                                <i class="fas fa-location-arrow me-1"></i> Use My Current Location
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="rural-card card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title section-title">Rural Health Services</h3>
+                        
+                        <div class="rural-resource">
+                            <h5><i class="fas fa-info-circle me-2"></i> Available Services</h5>
+                            <p>Based on your location, these services are available to you:</p>
+                            <ul>
+                                <li>Mobile clinic visits (monthly)</li>
+                                <li>Telemedicine consultations</li>
+                                <li>Emergency medical transportation</li>
+                                <li>Medication delivery</li>
+                                <li>Community health worker support</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12 mb-3">
+                                <div class="rural-service-card">
+                                    <div class="service-icon">
+                                        <i class="fas fa-truck-medical"></i>
+                                    </div>
+                                    <h5>Mobile Clinic Schedule</h5>
+                                    <p>Next mobile clinic visit to your area: <strong>15th of next month</strong></p>
+                                    <button class="btn btn-rural btn-sm">View Full Schedule</button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <div class="rural-service-card">
+                                    <div class="service-icon">
+                                        <i class="fas fa-video"></i>
+                                    </div>
+                                    <h5>Telemedicine</h5>
+                                    <p>Connect with healthcare providers remotely</p>
+                                    <button class="btn btn-rural btn-sm" onclick="location.href='Virtual_Consultation.html'">Start Consultation</button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-12 mb-3">
+                                <div class="rural-service-card">
+                                    <div class="service-icon">
+                                        <i class="fas fa-ambulance"></i>
+                                    </div>
+                                    <h5>Emergency Transport</h5>
+                                    <p>Request emergency medical transportation</p>
+                                    <button class="btn btn-rural btn-sm">Request Transport</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="telemed-section text-center rounded">
+                    <h3>Need Immediate Help?</h3>
+                    <p>Connect with a healthcare provider right now through our telemedicine service</p>
+                    <button class="btn btn-light btn-lg" onclick="location.href='Virtual_Consultation.html'">
+                        <i class="fas fa-video me-2"></i> Start Telemedicine Session
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-4">
+            <a href="HealthBridge.html" class="btn btn-primary">
+                <i class="fas fa-home me-2"></i> Back to Home
+            </a>
+            <a href="/logout" class="btn btn-outline-danger">
+                <i class="fas fa-sign-out-alt me-2"></i> Sign Out
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    
+
+    <!-- Bootstrap JS -->
+    
+    <!-- Leaflet JS -->
+    
+    
+    <!-- Custom JS -->
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Initialize map
+        let map, marker;
+        
+        function initMap() {
+            // Create map centered on a default location (South Africa)
+            map = L.map('map').setView([-28.4793, 24.6727], 5);
+            
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add click event to place marker
+            map.on('click', function(e) {
+                if (marker) {
+                    map.removeLayer(marker);
+                }
+                
+                marker = L.marker(e.latlng).addTo(map)
+                    .bindPopup('Your selected location').openPopup();
+                
+                // Reverse geocode to get address (simulated)
+                updateLocationAddress(e.latlng.lat, e.latlng.lng);
+            });
+        }
+        
+        function updateLocationAddress(lat, lng) {
+            // In a real application, this would use a geocoding service
+            // For demo purposes, we'll simulate an address
+            const address = `Approximate address based on coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}. 
+            This appears to be a rural area.`;
+            
+            document.getElementById('locationAddress').textContent = address;
+        }
+        
+        function locateMe() {
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser");
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    if (marker) {
+                        map.removeLayer(marker);
+                    }
+                    
+                    map.setView([lat, lng], 13);
+                    marker = L.marker([lat, lng]).addTo(map)
+                        .bindPopup('Your current location').openPopup();
+                    
+                    updateLocationAddress(lat, lng);
+                },
+                function(error) {
+                    alert("Unable to retrieve your location. Please place a marker on the map manually.");
+                }
+            );
+        }
+        
+        function saveRuralProfile() {
+            // Validate form
+            const fullName = document.getElementById('fullName').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            const village = document.getElementById('village').value;
+            
+            if (!fullName || !phoneNumber || !village) {
+                alert('Please fill in all required fields: Name, Phone Number, and Village');
+                return;
+            }
+            
+            if (!marker) {
+                alert('Please select your location on the map');
+                return;
+            }
+            
+            // In a real application, this would save to a database
+            alert('Your rural health profile has been saved successfully!');
+        }
+        
+        function signOut() {
+            if (confirm('Are you sure you want to sign out?')) {
+                alert('Signing out...');
+                window.location.href = 'Login.html';
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+</script>
+</body>
+</html>

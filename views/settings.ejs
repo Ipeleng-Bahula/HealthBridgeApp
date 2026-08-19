@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Settings' }) %>
+<style>
+    .settings-card {
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        padding: 2rem;
+        margin-bottom: 25px;
+    }
+    .settings-card h5 { margin-bottom: 1.25rem; }
+    .settings-card .form-control, .settings-card .form-select {
+        padding: 0.65rem 1rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        margin-bottom: 1rem;
+    }
+    .settings-card .form-control:focus, .settings-card .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 0.2rem rgba(44,111,187,0.25);
+    }
+    .btn-save {
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        padding: 0.6rem 1.4rem;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    .btn-save:hover { background-color: #245fa3; color: white; }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'settings', user: user }) %>
+
+<main id="main-content" class="container mb-5 mt-4">
+    <h2 class="mb-4"><i class="fas fa-gear me-2" aria-hidden="true"></i>Settings</h2>
+
+    <% if (typeof profileSuccess !== 'undefined' && profileSuccess) { %>
+        <div class="alert alert-success">Your profile has been updated.</div>
+    <% } %>
+    <% if (typeof passwordSuccess !== 'undefined' && passwordSuccess) { %>
+        <div class="alert alert-success">Your password has been changed.</div>
+    <% } %>
+    <% if (typeof passwordError !== 'undefined' && passwordError) { %>
+        <div class="alert alert-danger"><%= passwordError %></div>
+    <% } %>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="settings-card">
+                <h5>Profile Information</h5>
+                <form action="/api/settings/profile" method="POST">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input type="text" class="form-control" id="name" name="name" value="<%= user.name %>" required>
+
+                    <label class="form-label" for="province">Province</label>
+                    <select class="form-select" id="province" name="province" required>
+                        <% ['Gauteng','Western Cape','KwaZulu-Natal','Eastern Cape','Limpopo','Mpumalanga','North West','Free State','Northern Cape'].forEach(function(p) { %>
+                            <option <%= user.province === p ? 'selected' : '' %>><%= p %></option>
+                        <% }); %>
+                    </select>
+
+                    <button type="submit" class="btn btn-save">Save Changes</button>
+                </form>
+            </div>
+
+            <div class="settings-card">
+                <h5>Change Password</h5>
+                <form action="/api/settings/password" method="POST">
+                    <label class="form-label" for="currentPassword">Current Password</label>
+                    <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+
+                    <label class="form-label" for="newPassword">New Password</label>
+                    <input type="password" class="form-control" id="newPassword" name="newPassword" minlength="8" required>
+
+                    <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                    <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" minlength="8" required>
+
+                    <button type="submit" class="btn btn-save">Update Password</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="settings-card">
+                <h5>Account</h5>
+                <p class="text-muted">Signed in as <strong><%= email %></strong> (<%= user.role === 'doctor' ? 'Doctor' : 'Patient' %>)</p>
+                <p class="text-muted small">Account type cannot be changed here. Contact HealthBridge support if this is incorrect.</p>
+                <form action="/logout" method="POST">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i>Sign Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <a href="/HealthBridge.html" class="btn btn-outline-secondary">
+        <i class="fas fa-home me-2" aria-hidden="true"></i>Back to Home
+    </a>
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

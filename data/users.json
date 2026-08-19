@@ -1,0 +1,20 @@
+[
+  {
+    "id": "u_patient_1",
+    "name": "Sarah Nkosi",
+    "email": "patient@demo.health",
+    "passwordHash": "$2a$10$5TnFdJI1Q/WyVwx/fey/cO0VDREYOLBaWEUz0YwSOn.2sE15Z7PyW",
+    "role": "patient",
+    "province": "Gauteng",
+    "consentGivenAt": "2026-07-15T17:33:24.367Z"
+  },
+  {
+    "id": "u_doctor_1",
+    "name": "Dr. Naledi Mokoena",
+    "email": "doctor@demo.health",
+    "passwordHash": "$2a$10$fEe/i3FgKmgM5KfsJwSkSOieIKyfLfcCA27WFsVcDCPbZvPk/HaBK",
+    "role": "doctor",
+    "province": "Gauteng",
+    "consentGivenAt": "2026-07-15T17:33:24.518Z"
+  }
+]

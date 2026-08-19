@@ -1,0 +1,3 @@
+
+# Normalize line endings so this doesn't warn on Windows again
+* text=auto

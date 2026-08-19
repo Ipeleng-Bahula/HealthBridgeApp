@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Virtual Consultation' }) %>
+<style>
+:root {
+            --primary: #2c6fbb;
+            --secondary: #4fb0af;
+            --accent: #f38c71;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            color: #333;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--accent);
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .doctor-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+
+        .status-online { background: #2ecc71; }
+        .status-busy { background: #e74c3c; }
+        .status-away { background: #f1c40f; }
+
+        .btn-call {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .btn-call:hover { background-color: #245fa3; color: white; }
+        .btn-call:disabled { background-color: #b9c6d3; cursor: not-allowed; }
+
+        .call-screen {
+            background: #1b2530;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .call-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .call-controls {
+            margin-top: 1.5rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .call-btn {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .call-btn.mute { background: #445064; }
+        .call-btn.video { background: #445064; }
+        .call-btn.end { background: #e74c3c; }
+
+        .upcoming-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .upcoming-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'virtual_consultation', user: user }) %>
+
+<main id="main-content">
+<!-- Navigation -->
+    
+
+    <!-- Hero -->
+    <div class="hero-section text-center">
+        <div class="container">
+            <h2><i class="fas fa-video me-2"></i>Virtual Consultation</h2>
+            <p class="mb-0">Connect with healthcare providers from wherever you are</p>
+        </div>
+    </div>
+
+    <div class="container mb-5">
+        <div class="row">
+            <!-- Available doctors -->
+            <div class="col-lg-5 mb-4">
+                <h5 class="section-title">Available Now</h5>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Dr. Naledi Mokoena</h6>
+                        <div class="text-muted small"><span class="status-dot status-online"></span>Online · General Practitioner</div>
+                    </div>
+                    <button class="btn-call" onclick="startCall('Dr. Naledi Mokoena')"><i class="fas fa-video me-1"></i>Call</button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Dr. Sipho Dlamini</h6>
+                        <div class="text-muted small"><span class="status-dot status-online"></span>Online · Cardiologist</div>
+                    </div>
+                    <button class="btn-call" onclick="startCall('Dr. Sipho Dlamini')"><i class="fas fa-video me-1"></i>Call</button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Dr. Amanda van Wyk</h6>
+                        <div class="text-muted small"><span class="status-dot status-busy"></span>In a consultation · Geriatrician</div>
+                    </div>
+                    <button class="btn-call" disabled><i class="fas fa-video me-1"></i>Call</button>
+                </div>
+
+                <div class="doctor-card">
+                    <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Dr. Thandeka Nkosi</h6>
+                        <div class="text-muted small"><span class="status-dot status-away"></span>Back in 15 min · Endocrinologist</div>
+                    </div>
+                    <button class="btn-call" disabled><i class="fas fa-video me-1"></i>Call</button>
+                </div>
+
+                <h5 class="section-title mt-4">Upcoming Consultations</h5>
+                <div class="doctor-card d-block">
+                    <div class="upcoming-item">
+                        <div>
+                            <strong>Dr. Naledi Mokoena</strong>
+                            <div class="text-muted small">Follow-up · Today, 5:30 PM</div>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">Confirmed</span>
+                    </div>
+                    <div class="upcoming-item">
+                        <div>
+                            <strong>Dr. Sipho Dlamini</strong>
+                            <div class="text-muted small">Cardiology check-in · Fri, 10:00 AM</div>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">Pending</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call screen -->
+            <div class="col-lg-7 mb-4">
+                <div class="call-screen" id="callScreen">
+                    <div id="callIdle">
+                        <div class="call-avatar"><i class="fas fa-video-slash"></i></div>
+                        <h5>No active call</h5>
+                        <p class="text-muted">Select an available doctor to start a video consultation.</p>
+                    </div>
+                    <div id="callActive" style="display:none;">
+                        <div class="call-avatar"><i class="fas fa-user-md"></i></div>
+                        <h5 id="callDoctorName">Dr. Naledi Mokoena</h5>
+                        <p class="text-muted" id="callTimer">Connecting...</p>
+                        <div class="call-controls">
+                            <button class="call-btn mute" id="muteBtn" onclick="toggleMute()"><i class="fas fa-microphone"></i></button>
+                            <button class="call-btn video" id="videoBtn" onclick="toggleVideo()"><i class="fas fa-video"></i></button>
+                            <button class="call-btn end" onclick="endCall()"><i class="fas fa-phone-slash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-2">
+            <a href="HealthBridge.html" class="btn btn-outline-primary">
+                <i class="fas fa-home me-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let callSeconds = 0;
+        let callInterval = null;
+        let muted = false;
+        let videoOn = true;
+
+        function startCall(doctorName) {
+            document.getElementById('callIdle').style.display = 'none';
+            document.getElementById('callActive').style.display = 'block';
+            document.getElementById('callDoctorName').textContent = doctorName;
+            document.getElementById('callTimer').textContent = 'Connecting...';
+
+            callSeconds = 0;
+            clearInterval(callInterval);
+
+            setTimeout(() => {
+                callInterval = setInterval(() => {
+                    callSeconds++;
+                    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                    const s = String(callSeconds % 60).padStart(2, '0');
+                    document.getElementById('callTimer').textContent = `${m}:${s}`;
+                }, 1000);
+            }, 1200);
+        }
+
+        function endCall() {
+            clearInterval(callInterval);
+            document.getElementById('callActive').style.display = 'none';
+            document.getElementById('callIdle').style.display = 'block';
+        }
+
+        function toggleMute() {
+            muted = !muted;
+            const btn = document.getElementById('muteBtn');
+            btn.innerHTML = muted ? '<i class="fas fa-microphone-slash"></i>' : '<i class="fas fa-microphone"></i>';
+        }
+
+        function toggleVideo() {
+            videoOn = !videoOn;
+            const btn = document.getElementById('videoBtn');
+            btn.innerHTML = videoOn ? '<i class="fas fa-video"></i>' : '<i class="fas fa-video-slash"></i>';
+        }
+</script>
+</body>
+</html>

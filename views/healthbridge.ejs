@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head', { title: 'Home' }) %>
+<style>
+:root {
+            --primary: #2c6fbb;
+            --secondary: #4fb0af;
+            --accent: #f38c71;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --emergency: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7f9;
+            color: #333;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 111, 187, 0.8), rgba(44, 111, 187, 0.9)), url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="%23ffffff" opacity="0.2" x="0" y="0" width="100" height="100"/><path fill="%23ffffff" opacity="0.2" d="M0 0L100 100M100 0L0 100" stroke-width="0.5"/></svg>');
+            background-size: cover;
+            color: white;
+            padding: 5rem 0;
+            border-radius: 0 0 20px 20px;
+        }
+        
+        .feature-card {
+            border-radius: 15px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            border: none;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #245fa3;
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background-color: var(--secondary);
+        }
+        
+        .login-form {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .platform-interface {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .nav-pills .nav-link.active {
+            background-color: var(--primary);
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .call-center-widget {
+            background: linear-gradient(135deg, #4fb0af, #2c6fbb);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .call-button {
+            background-color: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .call-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background-color: #f8f9fa;
+        }
+        
+        .toll-free {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 15px 0;
+        }
+        
+        .call-info {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            max-width: 300px;
+            min-width: 250px;
+        }
+        
+        .btn-dashboard {
+            background: linear-gradient(90deg, #9c27b0, #7b1fa2);
+            color: white;
+        }
+        
+        .btn-check-doctor {
+            background: linear-gradient(90deg, #ff5722, #e64a19);
+            color: white;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            color: white;
+        }
+        
+        /* Emergency/Ambulance Button */
+        .btn-emergency {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(231, 76, 60, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(231, 76, 60, 0);
+            }
+        }
+        
+        /* Sign Out Button */
+        .btn-signout {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-signout:hover {
+            background-color: #bb2d3b;
+        }
+        
+        /* Language Selection */
+        .language-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .language-btn {
+            padding: 12px;
+            border: 2px solid #e0e7ff;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .language-btn:hover {
+            border-color: var(--primary);
+            background: #f0f7ff;
+        }
+        
+        .language-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Traditional Phone Support */
+        .traditional-support {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 5px solid var(--primary);
+        }
+        
+        .instruction-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .step-card {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-weight: bold;
+        }
+
+        /* Language Modal */
+        .language-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .language-modal-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .language-modal-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .language-modal-header h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .language-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-option:hover {
+            border-color: var(--primary);
+            background-color: #f0f7ff;
+        }
+
+        .language-option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .language-flag {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 20px;
+            background-color: #f0f7ff;
+        }
+
+        .language-name {
+            font-weight: 600;
+        }
+
+        .confirm-call-btn {
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .confirm-call-btn:hover {
+            background: linear-gradient(90deg, #2E7D32, #4CAF50);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .language-call-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+</style>
+</head>
+<body>
+<%- include('partials/navbar', { activePage: 'home', user: user }) %>
+
+<main id="main-content">
+<!-- Navigation -->
+    
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Revolutionizing Healthcare Access</h1>
+            <p class="lead mb-5">Reducing wait times, connecting providers, and delivering care to everyone—everywhere</p>
+            <div class="d-flex justify-content-center flex-wrap gap-3">
+                <a href="Checking_a_doctor.html" class="btn btn-light btn-lg">Book an Appointment</a>
+                <a href="Virtual_Consultation.html" class="btn btn-outline-light btn-lg">Virtual Consultation</a>
+                <button class="btn btn-warning btn-lg" onclick="showCallCenter()">Free Energy Call Center</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-number">62%</div>
+                    <p>Reduction in Wait Times</p>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-number">48</div>
+                    <p>Healthcare Partners</p>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-number">5,000+</div>
+                    <p>Patients Served Monthly</p>
+                </div>
+                <div class="col-md-3 col-6 mb-4">
+                    <div class="stats-number">24/7</div>
+                    <p>Free Energy Support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-white" id="features">
+        <div class="container">
+            <h2 class="text-center section-title mx-auto">Our Solutions</h2>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h4>Queue Management</h4>
+                            <p>Digital queuing system that reduces hospital wait times by 60% and allows patients to wait remotely.</p>
+                            <a href="Queue_Management.html">
+                                <button class="btn btn-sm btn-outline-primary">Check status</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <h4>Doctor Availability</h4>
+                            <p>Check real-time availability of healthcare providers and schedule appointments instantly.</p>
+                            <a href="Checking_a_doctor.html">
+                                <button class="btn btn-sm btn-outline-primary">Check Doctors</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-user-injured"></i>
+                            </div>
+                            <h4>Undocumented Patient Care</h4>
+                            <p>Anonymous identification system that provides healthcare access while maintaining privacy.</p>
+                            <a href="Undocumented_Patient_Care.html">
+                                <button class="btn btn-sm btn-outline-primary">Learn more</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h4>Inter-Provincial Data</h4>
+                            <p>Secure information sharing between healthcare providers across provincial boundaries.</p>
+                            <a href="Inter_Provincial_Data.html">
+                                <button class="btn btn-sm btn-outline-primary">Learn more</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <h4>Rural Health Access</h4>
+                            <p>Telemedicine and mobile clinic solutions to serve remote and underserved communities.</p>
+                            <a href="Rural_Health.html">
+                                <button class="btn btn-sm btn-outline-primary">Learn more</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-truck-medical"></i>
+                            </div>
+                            <h4>Medicine Delivery</h4>
+                            <p>Partnership with pharmacies for reliable prescription delivery to your doorstep.</p>
+                            <a href="Medicine_Delivery.html">
+                                <button class="btn btn-sm btn-outline-primary">Learn more</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-phone-alt"></i>
+                            </div>
+                            <h4>Free Energy Call Center</h4>
+                            <p>24/7 free support line for energy assistance, billing questions, and emergency services.</p>
+                            <button class="btn btn-sm btn-outline-primary" onclick="showLanguageModal()">Call Now</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- New Ambulance Service Card -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card card h-100">
+                        <div class="card-body text-center p-4">
+                            <div class="feature-icon">
+                                <i class="fas fa-ambulance"></i>
+                            </div>
+                            <h4>Emergency Ambulance</h4>
+                            <p>Immediate emergency medical services with rapid response times and GPS tracking.</p>
+                            <a href="Ambulance.html">
+                                <button class="btn btn-sm btn-outline-primary">Request Ambulance</button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation Buttons Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title mx-auto">Access HealthBridge Services</h2>
+            <p class="text-center mb-5">Quick access to our main platforms and services</p>
+            
+            <div class="nav-buttons">
+                <a href="Queue_Management.html" class="nav-btn btn-dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Queue Management
+                </a>
+                <a href="Checking_a_doctor.html" class="nav-btn btn-check-doctor">
+                    <i class="fas fa-user-md"></i> Check Doctor Availability
+                </a>
+                <a href="Undocumented_Patient_Care.html" class="nav-btn" style="background: linear-gradient(90deg, #4caf50, #2e7d32); color: white;">
+                    <i class="fas fa-user-injured"></i> Undocumented Patient Care
+                </a>
+                <a href="Inter_Provincial_Data.html" class="nav-btn" style="background: linear-gradient(90deg, #2196f3, #0d47a1); color: white;">
+                    <i class="fas fa-database"></i> Inter-Provincial Data
+                </a>
+                <a href="Rural_Health.html" class="nav-btn" style="background: linear-gradient(90deg, #ff9800, #e65100); color: white;">
+                    <i class="fas fa-map-marker-alt"></i> Rural Health
+                </a>
+                <a href="Medicine_Delivery.html" class="nav-btn" style="background: linear-gradient(90deg, #e91e63, #880e4f); color: white;">
+                    <i class="fas fa-truck-medical"></i> Medicine Delivery
+                </a>
+                <a href="Book_Appointment.html" class="nav-btn" style="background: linear-gradient(90deg, #673ab7, #311b92); color: white;">
+                    <i class="fas fa-calendar-check"></i> Book Appointment
+                </a>
+                <a href="Virtual_Consultation.html" class="nav-btn" style="background: linear-gradient(90deg, #00bcd4, #006064); color: white;">
+                    <i class="fas fa-video"></i> Virtual Consultation
+                </a>
+                <!-- New Ambulance Button -->
+                <a href="Ambulance.html" class="nav-btn btn-emergency">
+                    <i class="fas fa-ambulance"></i> Emergency Ambulance
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Free Energy Call Center Section -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center section-title mx-auto mb-4">Free Energy Call Center</h2>
+            <p class="text-center mb-5">Our 24/7 call center provides free support for energy assistance, billing questions, and emergency services</p>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="call-center-widget text-center">
+                        <i class="fas fa-headset fa-4x mb-3"></i>
+                        <h3>Call Us Anytime, Free of Charge</h3>
+                        <div class="toll-free">
+                            <i class="fas fa-phone me-2"></i> 011 234 5578
+                        </div>
+                        <p>Available 24 hours a day, 7 days a week</p>
+                        <button class="btn call-button" onclick="showLanguageModal()">
+                            <i class="fas fa-phone me-2"></i> Connect Now
+                        </button>
+                        
+                        <div class="call-info">
+                            <h5>What we can help with:</h5>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check-circle me-2"></i> Energy bill assistance programs</li>
+                                <li><i class="fas fa-check-circle me-2"></i> Payment plan arrangements</li>
+                                <li><i class="fas fa-check-circle me-2"></i> Emergency energy services</li>
+                                <li><i class="fas fa-check-circle me-2"></i> Energy efficiency tips</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h4>Additional Support Options</h4>
+                            <div class="d-grid gap-2 mt-4">
+                             <a href="Chat.html" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-comment-dots me-2"></i> Live Chat Support
+                                </a>        
+                                <button class="btn btn-outline-primary btn-lg">
+                                    <i class="fas fa-envelope me-2"></i> Email Support
+                                </button>
+                                <button class="btn btn-outline-primary btn-lg">
+                                    <i class="fas fa-video me-2"></i> Video Call Appointment
+                                </button>
+                            </div>
+                            
+                            <div class="mt-4">
+                                <h5>Operating Hours:</h5>
+                                <p>Phone Support: 24/7</p>
+                                <p>Live Chat: 6AM - 10PM Daily</p>
+                                <p>Email: Response within 24 hours</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Traditional Phone Support Section -->
+            <div class="traditional-support mt-5">
+                <h3><i class="fas fa-phone-alt me-2"></i> Traditional Phone Support</h3>
+                <p>For our elderly customers and those without smartphones, we offer traditional phone support with simple voice prompts.</p>
+                
+                <div class="instruction-steps">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <h5>Dial Our Number</h5>
+                        <p>Call <strong>011 234 5578</strong> from any phone</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <h5>Select Language</h5>
+                        <p>Press the number corresponding to your preferred language</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <h5>Choose Service</h5>
+                        <p>Select from the menu options using your phone keypad</p>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-number">4</div>
+                        <h5>Get Connected</h5>
+                        <p>You'll be connected to a representative who speaks your language</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h5>Language Options Available:</h5>
+                    <p>Our phone system supports all 11 official South African languages. When you call, you'll hear:</p>
+                    <p><em>"For English, press 1. Voor Afrikaans, druk 2. NgeSizulu, cindezela u-3. NgesiXhosa, cofa u-4. Ka Sepedi, tobetsa 5...."</em></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    
+
+    <!-- Language Selection Modal -->
+    <div class="language-modal" id="languageModal">
+        <div class="language-modal-content">
+            <button class="close-modal" onclick="closeLanguageModal()">&times;</button>
+            <div class="language-modal-header">
+                <h3>Select Your Language</h3>
+                <p>Choose your preferred language to be connected with a consultant who speaks that language</p>
+            </div>
+            
+            <div class="language-options-container">
+                <div class="language-option" onclick="selectLanguage('English', 'Call in English')">
+                    <div class="language-flag">🇬🇧</div>
+                    <div class="language-name">English</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Afrikaans', 'Bel in Afrikaans')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Afrikaans</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Zulu', 'Fona ngeSizulu')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">isiZulu</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Xhosa', 'Fona ngesiXhosa')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">isiXhosa</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Sepedi', 'Founa ka Sepedi')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Sepedi</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Tswana', 'Fona ka Setswana')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Setswana</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Sesotho', 'Fona ka Sesotho')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Sesotho</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Tsonga', 'Fona hi Xitsonga')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Xitsonga</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Swati', 'Fona ngesiSwati')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">siSwati</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Venda', 'Fona nga Tshivenda')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">Tshivenda</div>
+                </div>
+                <div class="language-option" onclick="selectLanguage('Ndebele', 'Fona ngesiNdebele')">
+                    <div class="language-flag">🇿🇦</div>
+                    <div class="language-name">isiNdebele</div>
+                </div>
+            </div>
+            
+            <div class="language-call-text" id="languageCallText">
+                You've selected: <span id="selectedLanguageName"></span>
+            </div>
+            
+            <button class="confirm-call-btn" id="confirmCallBtn" onclick="initiateCall()" disabled>
+                <i class="fas fa-phone me-2"></i> Call 011 234 5578
+            </button>
+        </div>
+    </div>
+</main>
+
+<%- include('partials/footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Simulated backend functionality
+        function showLogin() {
+            window.location.href = "Login.html";
+        }
+        
+        function showSignup() {
+            alert('Sign up functionality would be implemented here.');
+            // In a real application, this would show a signup modal
+        }
+        
+        function showCallCenter() {
+            // Scroll to the call center section
+            document.querySelector('.call-center-widget').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showLanguageModal() {
+            document.getElementById('languageModal').style.display = 'flex';
+        }
+        
+        function closeLanguageModal() {
+            document.getElementById('languageModal').style.display = 'none';
+            // Reset the selection
+            const options = document.querySelectorAll('.language-option');
+            options.forEach(option => option.classList.remove('selected'));
+            document.getElementById('confirmCallBtn').disabled = true;
+            document.getElementById('languageCallText').style.display = 'none';
+        }
+        
+        function selectLanguage(language, callText) {
+            // Remove selected class from all options
+            const options = document.querySelectorAll('.language-option');
+            options.forEach(option => option.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            event.currentTarget.classList.add('selected');
+            
+            // Enable the call button and update text
+            document.getElementById('confirmCallBtn').disabled = false;
+            document.getElementById('confirmCallBtn').innerHTML = `<i class="fas fa-phone me-2"></i> ${callText}`;
+            
+            // Show the language call text
+            document.getElementById('selectedLanguageName').textContent = language;
+            document.getElementById('languageCallText').style.display = 'block';
+            
+            // Store the selected language
+            window.selectedLanguage = language;
+        }
+        
+        function initiateCall() {
+            if (!window.selectedLanguage) {
+                alert('Please select a language first.');
+                return;
+            }
+            
+            alert(`Connecting you to a ${window.selectedLanguage}-speaking consultant at 011 234 5578...`);
+            closeLanguageModal();
+            
+            // In a real application, this would initiate a phone call
+            // or connect to a VoIP service with the selected language preference
+        }
+        
+        function signOut() {
+            if (confirm("Are you sure you want to sign out?")) {
+                alert("You have been signed out successfully.");
+                window.location.href = "Login.html";
+            }
+        }
+        
+        // Close modal if clicked outside of content
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('languageModal');
+            if (event.target === modal) {
+                closeLanguageModal();
+            }
+        });
+</script>
+</body>
+</html>

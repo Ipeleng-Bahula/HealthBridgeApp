@@ -1,0 +1,255 @@
+/* public/css/base.css
+   Shared design tokens + accessibility baseline for every page.
+   Page-specific styling still lives in each view; this file only
+   holds what should be identical everywhere. */
+
+:root {
+    --primary: #2c6fbb;
+    --secondary: #4fb0af;
+    --accent: #f38c71;
+    --light: #f8f9fa;
+    --dark: #343a40;
+
+    /* Elderly-friendly baseline: larger default text and roomier spacing
+       than typical Bootstrap defaults. */
+    --base-font-size: 18px;
+    --min-tap-target: 44px;
+}
+
+html {
+    font-size: var(--base-font-size);
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+}
+
+/* Skip-to-content link: hidden until focused, then visible for keyboard
+   and screen-reader users so they don't have to tab through the whole
+   navbar on every page. */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--dark);
+    color: white;
+    padding: 12px 20px;
+    z-index: 2000;
+    border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+/* Visible focus outline for keyboard navigation. Bootstrap suppresses
+   the default outline in a few places; this restores a clear one. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Minimum comfortable tap targets for buttons and nav links. */
+.btn,
+.nav-link,
+.dropdown-item {
+    min-height: var(--min-tap-target);
+    display: inline-flex;
+    align-items: center;
+}
+
+input.form-control,
+select.form-select,
+textarea.form-control {
+    min-height: var(--min-tap-target);
+}
+
+/* Respect users who've asked their OS for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+.session-badge {
+    font-size: 0.85rem;
+    color: white;
+    opacity: 0.9;
+    margin-right: 10px;
+}
+
+.flash-message {
+    max-width: 900px;
+    margin: 12px auto 0;
+}
+
+/* ---------- Burger nav / topbar ---------- */
+
+.hb-topbar {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    padding: 0.7rem 0;
+}
+
+.hb-topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hb-burger {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: white;
+    width: var(--min-tap-target);
+    height: var(--min-tap-target);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.hb-burger:hover,
+.hb-burger:focus-visible {
+    background: rgba(255, 255, 255, 0.26);
+}
+
+.hb-brand {
+    color: white;
+    text-decoration: none;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.hb-brand:hover { color: white; }
+
+.hb-topbar-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.hb-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+}
+
+.hb-avatar:hover,
+.hb-avatar:focus-visible {
+    color: var(--primary);
+    border-color: white;
+}
+
+.hb-avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: 1.2rem;
+    background: white;
+}
+
+/* Offcanvas burger menu */
+
+.hb-offcanvas {
+    background: var(--dark);
+    color: white;
+    max-width: 320px;
+}
+
+.hb-offcanvas .offcanvas-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.hb-menu-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: white;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.hb-menu-profile:hover { background: rgba(255, 255, 255, 0.12); color: white; }
+
+.hb-menu-name {
+    display: block;
+    font-weight: 600;
+}
+
+.hb-menu-role {
+    display: block;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.hb-menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.hb-menu-list li a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 8px;
+    min-height: var(--min-tap-target);
+}
+
+.hb-menu-list li a i { width: 18px; text-align: center; opacity: 0.85; }
+
+.hb-menu-list li a:hover,
+.hb-menu-list li a:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.hb-menu-list li a.active {
+    background: var(--secondary);
+    color: white;
+}
+
+.hb-menu-heading {
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.45);
+    padding: 14px 12px 6px;
+}
+
+.hb-menu-signout {
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
